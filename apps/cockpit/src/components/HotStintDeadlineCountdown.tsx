@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { eventInstant } from '@/lib/event-time';
+import { eventDateTimeParts, eventInstant } from '@/lib/event-time';
 
 type Remaining = { days: number; hours: number; minutes: number; seconds: number };
 
@@ -70,6 +70,33 @@ export function HotStintDeadlineCountdown({
 
   const remaining = splitRemaining(remainingMs);
   const opensMs = opensIso ? eventInstant(opensIso) : null;
+
+  // Before the window opens a "closes in" countdown reads as if qualifying
+  // were already running, so show a coming-soon panel with the opening time
+  // instead. The 1s tick above flips this to the countdown the moment the
+  // window opens, with no reload. The time is formatted in the visitor's own
+  // zone, which is safe because this only renders after mount.
+  if (opensIso && opensMs != null && now < opensMs) {
+    const opens = eventDateTimeParts(opensIso);
+    return (
+      <div className="border border-line bg-carbon-2 px-6 py-5 mb-8 relative overflow-hidden">
+        <div
+          className="absolute top-0 left-0 right-0 h-[3px]"
+          style={{ background: '#E04040', boxShadow: '0 0 14px rgba(224,64,64,.55)' }}
+        />
+        <span className="block font-mono text-[11px] tracking-[.25em] uppercase text-txt-3 mb-3">
+          Hot Stint Qualifying
+        </span>
+        <p className="font-display font-black text-[clamp(28px,4vw,40px)] uppercase leading-none text-txt">
+          Coming soon
+        </p>
+        <p className="mt-3 font-mono text-[12px] tracking-[.15em] uppercase text-[#E04040]">
+          Opens {opens.date}
+          {opens.time ? ` · ${opens.time}` : ''}
+        </p>
+      </div>
+    );
+  }
   const elapsedPct =
     opensMs != null && deadlineMs > opensMs
       ? Math.min(100, Math.max(0, ((now - opensMs) / (deadlineMs - opensMs)) * 100))
