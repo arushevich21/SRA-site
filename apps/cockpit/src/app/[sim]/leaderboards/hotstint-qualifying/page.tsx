@@ -22,6 +22,7 @@ import {
   type PublicHotStintRow,
 } from '@/lib/acc/hot-stint-store';
 import { getCalendarEventBySlug } from '@/lib/calendar-events-store';
+import { eventInstant } from '@/lib/event-time';
 import {
   CLASSIFICATION_TRACK_BY_SEASON,
   HOT_STINT_QUALIFYING_DEADLINE_SLUG,
@@ -96,9 +97,17 @@ function toHotLapEntry(
 // every other entry's own per-row badge (above) was computed against, in
 // the overwhelmingly common case where they all share one. Before any stint
 // lands, falls back to the season's configured classification track so the
-// header shows from the moment the window opens.
-function representativeTrackKey(rows: PublicHotStintRow[], season: number | null): string | null {
-  return rows[0]?.trackKey ?? (season != null ? CLASSIFICATION_TRACK_BY_SEASON[season] ?? null : null);
+// header shows from the moment the window opens. Not before: the track is
+// revealed at open time, so until then (windowOpen false) there's no fallback
+// and the page shows only the coming-soon panel.
+function representativeTrackKey(
+  rows: PublicHotStintRow[],
+  season: number | null,
+  windowOpen: boolean,
+): string | null {
+  if (rows[0]?.trackKey) return rows[0].trackKey;
+  if (!windowOpen || season == null) return null;
+  return CLASSIFICATION_TRACK_BY_SEASON[season] ?? null;
 }
 
 // Mirrors lib/acc/tracks.ts's toAccTrackTopEntry — same shape, built from
@@ -147,7 +156,11 @@ export default async function HotStintQualifyingPage({
       getCalendarEventBySlug(HOT_STINT_QUALIFYING_DEADLINE_SLUG),
     ]);
   const rows = scope ? await getPublicHotStintLeaderboard(scope.series, scope.season) : [];
-  const trackKey = representativeTrackKey(rows, scope?.season ?? null);
+  // No opens_at (or no deadline row at all) means there's no reveal time to
+  // wait for, so treat the window as open.
+  const windowOpen =
+    !deadlineEvent?.opensAt || eventInstant(deadlineEvent.opensAt) <= Date.now();
+  const trackKey = representativeTrackKey(rows, scope?.season ?? null, windowOpen);
 
   // driverInfoMap and accTrack both depend only on rows/trackKey, not on each
   // other — run them together rather than one after the other.
