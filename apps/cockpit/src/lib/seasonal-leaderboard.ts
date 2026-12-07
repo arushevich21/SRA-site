@@ -60,6 +60,11 @@ export async function hasSeasonalReleased(): Promise<boolean> {
 // endurance pre-qualifying window has opened — the pre-qual board lives on
 // that tab (see [sim]/leaderboards/endurance), so it must appear the moment
 // pre-qual opens without an admin also flipping a round's release toggle.
+// Only while that window is still open, though: getCurrentPrequalEvent
+// returns the latest event that has ever opened, so without the closes_at
+// check the tab outlived its event indefinitely (the Endurance Challenge's
+// closed 2026-12-05 and the tab was still up). The board page itself stays
+// reachable by URL after close.
 export async function hasEnduranceReleased(): Promise<boolean> {
   const champs = await getChampionships();
   const released = champs.some(
@@ -68,7 +73,9 @@ export async function hasEnduranceReleased(): Promise<boolean> {
       isEnduranceChampionship(c) &&
       c.schedule.some((r) => r.hotlapReleased),
   );
-  return released || (await getCurrentPrequalEvent()) !== null;
+  if (released) return true;
+  const prequal = await getCurrentPrequalEvent();
+  return prequal !== null && Date.parse(prequal.closesAt) > Date.now();
 }
 
 // Full released boards, grouped by championship, for the Seasonal page.

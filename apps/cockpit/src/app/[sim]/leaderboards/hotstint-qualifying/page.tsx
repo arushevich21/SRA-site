@@ -22,7 +22,10 @@ import {
   type PublicHotStintRow,
 } from '@/lib/acc/hot-stint-store';
 import { getCalendarEventBySlug } from '@/lib/calendar-events-store';
-import { HOT_STINT_QUALIFYING_DEADLINE_SLUG } from '@/lib/acc/hot-stint-deadline';
+import {
+  CLASSIFICATION_TRACK_BY_SEASON,
+  HOT_STINT_QUALIFYING_DEADLINE_SLUG,
+} from '@/lib/acc/hot-stint-deadline';
 
 // Data is written by an external bot on its own schedule, not a cron in this
 // app (see lib/acc/hot-stint-store.ts) — revalidate, not force-dynamic, same
@@ -91,9 +94,11 @@ function toHotLapEntry(
 // season classifies on a single fixed track (see the migration header), so
 // the top-ranked entry's track is the representative choice — same track
 // every other entry's own per-row badge (above) was computed against, in
-// the overwhelmingly common case where they all share one.
-function representativeTrackKey(rows: PublicHotStintRow[]): string | null {
-  return rows[0]?.trackKey ?? null;
+// the overwhelmingly common case where they all share one. Before any stint
+// lands, falls back to the season's configured classification track so the
+// header shows from the moment the window opens.
+function representativeTrackKey(rows: PublicHotStintRow[], season: number | null): string | null {
+  return rows[0]?.trackKey ?? (season != null ? CLASSIFICATION_TRACK_BY_SEASON[season] ?? null : null);
 }
 
 // Mirrors lib/acc/tracks.ts's toAccTrackTopEntry — same shape, built from
@@ -142,7 +147,7 @@ export default async function HotStintQualifyingPage({
       getCalendarEventBySlug(HOT_STINT_QUALIFYING_DEADLINE_SLUG),
     ]);
   const rows = scope ? await getPublicHotStintLeaderboard(scope.series, scope.season) : [];
-  const trackKey = representativeTrackKey(rows);
+  const trackKey = representativeTrackKey(rows, scope?.season ?? null);
 
   // driverInfoMap and accTrack both depend only on rows/trackKey, not on each
   // other — run them together rather than one after the other.
