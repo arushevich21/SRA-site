@@ -4,6 +4,7 @@ import { DivisionBadge } from '@/components/DivisionBadge';
 import { useState } from 'react';
 import { CarLogo } from '@/components/CarLogo';
 import { DriverTierBadge } from '@/components/DriverTierBadge';
+import { registrationCapacity } from '@/lib/registration-capacity';
 
 export type Member = {
   driver_id: string;
@@ -48,16 +49,32 @@ export default function TeamList({
   // "My Laps" tint — undefined for a signed-out viewer, which simply never
   // matches any row.
   currentDriverId,
+  // The event's configured cap on confirmed entries (championships.
+  // max_registrations); null/undefined = uncapped.
+  maxRegistrations,
+  // An entry is a team (one shared car) when true, a driver (own car) when
+  // false; decides which tile the cap is shown against.
+  sharedCar = false,
 }: {
   teams: Team[];
   maxTeamSize: number;
   showDivisions?: boolean;
   currentDriverId?: string;
+  maxRegistrations?: number | null;
+  sharedCar?: boolean;
 }) {
   const [tab, setTab] = useState<Tab>('all');
 
   const totalMembers = teams.reduce((s, t) => s + t.members.length, 0);
-  const totalSlots = teams.length * maxTeamSize;
+
+  // Against the event's configured cap; see lib/registration-capacity.ts.
+  // `teams` is confirmed-only here.
+  const capacity = registrationCapacity({
+    confirmedTeams: teams.length,
+    confirmedDrivers: totalMembers,
+    maxRegistrations,
+    sharedCar,
+  });
 
   const divStats = DIVISIONS.map((d) => {
     const divTeams = teams.filter((t) => t.division_id === d);
@@ -79,12 +96,13 @@ export default function TeamList({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
         <StatBox
           label="Total Teams"
-          value={String(teams.length)}
+          value={capacity.on === 'teams' ? capacity.value : String(teams.length)}
+          sub={capacity.on === 'teams' ? capacity.sub : undefined}
         />
         <StatBox
           label="Drivers"
-          value={totalSlots > 0 ? `${totalMembers} / ${totalSlots}` : String(totalMembers)}
-          sub={totalSlots > 0 ? `${Math.round((totalMembers / totalSlots) * 100)}% filled` : undefined}
+          value={capacity.on === 'drivers' ? capacity.value : String(totalMembers)}
+          sub={capacity.on === 'drivers' ? capacity.sub : undefined}
         />
         {showDivisions &&
           divStats.map((ds) => (

@@ -203,6 +203,8 @@ export default async function AdminRegistrationsPage() {
       season: champ.registrationSeason!,
       title: champ.title,
       maxTeamSize: champ.maxTeamSize!,
+      maxRegistrations: champ.maxRegistrations ?? null,
+      sharedCar: champ.sharedCar ?? false,
       registrationOpen: Boolean(champ.registrationOpen),
       grouping: isEnduranceChampionship(champ.formatTag)
         ? 'class'

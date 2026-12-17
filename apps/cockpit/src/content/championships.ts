@@ -94,6 +94,12 @@ export type ChampionshipContent = {
   // Distinct from maxRegistrations, which is a HARD cap on confirmed ENTRIES
   // enforced by register_entry(). See 20260914c_division_driver_cap.sql.
   divisionDriverCap?: number;
+  // HARD cap on confirmed entries (grid slots / cars), enforced by
+  // register_entry(); entries past it are waitlisted. Unset = no cap.
+  maxRegistrations?: number;
+  // One car per team (Endurance), so an entry = a team. Off = one car per
+  // driver (GT3 Team Series, LIAW), so an entry = a driver. See 20260915.
+  sharedCar?: boolean;
   // Forces "coming soon" display everywhere (championship cards, sim overview)
   // even if a real schedule is populated — for series teased ahead of launch.
   teaserOnly?: boolean;
