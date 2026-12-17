@@ -523,6 +523,8 @@ export async function RegisterBody({
           maxTeamSize={champ.maxTeamSize}
           showDivisions={champ.requiresDivision !== false}
           currentDriverId={currentDriverId}
+          maxRegistrations={champ.maxRegistrations}
+          sharedCar={champ.sharedCar}
         />
       </div>
     </>

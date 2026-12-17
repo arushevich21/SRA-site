@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { addTeamDriver, deleteRegistration, mergeIntoTeam, removeMember, setEntryClass } from './actions';
+import { registrationCapacity } from '@/lib/registration-capacity';
 
 export type AdminMember = {
   // The registrations row (car) this driver sits in — on a car-per-driver
@@ -51,6 +52,10 @@ export type AdminChampionship = {
   season: string;
   title: string;
   maxTeamSize: number;
+  // championships.max_registrations (null = uncapped) and shared_car; see
+  // lib/registration-capacity.ts.
+  maxRegistrations: number | null;
+  sharedCar: boolean;
   registrationOpen: boolean;
   // 'none' = the championship doesn't grade its entries, so there is nothing
   // to bucket by and every entry shows in one list.
@@ -106,7 +111,18 @@ export default function RegistrationsAdmin({
         : champ.teams.filter((t) => teamGroupKey(champ, t) === tab);
 
   const totalMembers = champ.teams.reduce((s, t) => s + t.members.length, 0);
-  const totalSlots = champ.teams.length * champ.maxTeamSize;
+  // The cap counts CONFIRMED entries; champ.teams here also holds waitlisted
+  // ones, which are reported alongside rather than counted toward it.
+  const confirmed = champ.teams.filter((t) => t.status !== 'waitlisted');
+  const waitlistedCount = champ.teams.length - confirmed.length;
+  const capacity = registrationCapacity({
+    confirmedTeams: confirmed.length,
+    confirmedDrivers: confirmed.reduce((s, t) => s + t.members.length, 0),
+    maxRegistrations: champ.maxRegistrations,
+    sharedCar: champ.sharedCar,
+  });
+  const withWaitlist = (sub: string | undefined) =>
+    waitlistedCount > 0 ? [sub, `${waitlistedCount} waitlisted`].filter(Boolean).join(' · ') : sub;
 
   function run(id: string, fn: () => Promise<void>) {
     setBusyId(id);
@@ -243,11 +259,15 @@ export default function RegistrationsAdmin({
 
       {/* Stats — buckets follow the championship's grouping */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
-        <StatBox label="Total Teams" value={String(champ.teams.length)} />
+        <StatBox
+          label="Total Teams"
+          value={capacity.on === 'teams' ? capacity.value : String(champ.teams.length)}
+          sub={capacity.on === 'teams' ? withWaitlist(capacity.sub) : undefined}
+        />
         <StatBox
           label="Drivers"
-          value={totalSlots > 0 ? `${totalMembers} / ${totalSlots}` : String(totalMembers)}
-          sub={totalSlots > 0 ? `${Math.round((totalMembers / totalSlots) * 100)}% filled` : undefined}
+          value={capacity.on === 'drivers' ? capacity.value : String(totalMembers)}
+          sub={capacity.on === 'drivers' ? withWaitlist(capacity.sub) : undefined}
         />
         {groups.map((g) => {
           const gt = champ.teams.filter((t) => teamGroupKey(champ, t) === g.key);

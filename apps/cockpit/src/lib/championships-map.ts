@@ -131,6 +131,8 @@ export function mapChampionship(
     ...(row.min_team_size != null ? { minTeamSize: row.min_team_size } : {}),
     ...(row.allowed_cars ? { allowedCars: row.allowed_cars } : {}),
     ...(row.division_driver_cap != null ? { divisionDriverCap: row.division_driver_cap } : {}),
+    ...(row.max_registrations != null ? { maxRegistrations: row.max_registrations } : {}),
+    sharedCar: row.shared_car ?? false,
     // Explicit boolean, not spread-on-truthy: `false` is the meaningful value
     // here and must survive to the UI. Missing column (older row shape) falls
     // back to true, matching the DB default.
