@@ -20,10 +20,16 @@ export default async function AdminEventsPage() {
         <h1 className="font-display font-black text-[clamp(36px,5vw,56px)] uppercase leading-[.9] tracking-[-1px] text-txt">
           Events
         </h1>
-        <Link href="/admin/events/new"
-          className="bg-gold text-carbon font-mono text-[12px] tracking-[.2em] uppercase font-bold px-5 py-2.5 hover:bg-gold-soft transition-colors">
-          + New event
-        </Link>
+        <div className="flex items-center gap-5">
+          <Link href="/admin/events/presets"
+            className="font-mono text-[12px] tracking-[.2em] uppercase text-gold hover:text-gold-soft transition-colors">
+            Presets
+          </Link>
+          <Link href="/admin/events/new"
+            className="bg-gold text-carbon font-mono text-[12px] tracking-[.2em] uppercase font-bold px-5 py-2.5 hover:bg-gold-soft transition-colors">
+            + New event
+          </Link>
+        </div>
       </div>
 
       {events.length === 0 ? (

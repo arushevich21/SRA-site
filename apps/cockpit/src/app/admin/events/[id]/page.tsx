@@ -11,6 +11,8 @@ import { getEventRegistrationSummary } from '@/lib/registrations';
 import { EventForm } from '../EventForm';
 import { rowToInput } from '../row-to-input';
 import { PromoteButton } from '../PromoteButton';
+import { SavePresetPanel } from '../SavePresetPanel';
+import { getPresets } from '../presets-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,10 +33,11 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
   // Division targets hang off registration_key, so an event without one has
   // none by construction — skip the query rather than asking for rows keyed by
   // null.
-  const [divisionTargets, divisions, raceNights] = await Promise.all([
+  const [divisionTargets, divisions, raceNights, presets] = await Promise.all([
     row.registration_key ? getAccsmTargetsForKey(row.registration_key) : Promise.resolve([]),
     getDivisions(),
     getRaceNightsForChampionship(id),
+    getPresets(),
   ]);
 
   return (
@@ -50,9 +53,22 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
 
       <EventForm initial={rowToInput(row, divisionTargets, raceNights)} divisions={divisions} isEdit />
 
+      <SavePresetPanel
+        championshipId={id}
+        eventTitle={row.title}
+        presets={presets.map((p) => ({ id: p.id, name: p.name }))}
+      />
+
       {summary && (
         <div className="mt-14 border-t border-line pt-8">
-          <h2 className="font-display font-bold text-[16px] uppercase text-gold mb-4">Registrations</h2>
+          <h2 className="font-display font-bold text-[16px] uppercase text-gold mb-1">Registrations</h2>
+          {/* Registrations belong to key + season, not to this event row. Shown so
+              an event reused for a new season visibly still counts the old one;
+              the fix is a new Registration season above, not deleting entries. */}
+          <p className="font-mono text-[11px] text-txt-3 mb-4">
+            Counting {row.registration_key} · season {row.registration_season}. To start a new season,
+            change the Registration season above; past entries stay with their season.
+          </p>
           <p className="font-mono text-[13px] text-txt-2 mb-6">
             {summary.confirmedCount} confirmed
             {summary.maxRegistrations != null ? ` / ${summary.maxRegistrations} max` : ' (no cap)'}
