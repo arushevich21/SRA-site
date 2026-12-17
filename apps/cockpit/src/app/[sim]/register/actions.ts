@@ -26,6 +26,21 @@ const REGISTRATION_ERROR_MESSAGES: Record<RegistrationErrorCode, string> = {
   UNKNOWN: 'Registration failed — contact an admin if this persists',
 };
 
+// The event's own register page. Not /{sim}/register: that page shows only
+// the FIRST open event for the sim, so with two open at once (e.g. Endurance
+// and LIAW) a driver who just registered for the second was sent to the
+// first one's form instead of their new entry.
+function eventRegisterPath(simSlug: string, champSlug: string): string {
+  return `/${simSlug}/championships/${champSlug}/register`;
+}
+
+// Revalidates both pages an entry shows on: the event's page and the sim's
+// generic one, which can be showing the same event.
+function revalidateRegisterPages(simSlug: string, champSlug: string): void {
+  revalidatePath(eventRegisterPath(simSlug, champSlug));
+  revalidatePath(`/${simSlug}/register`);
+}
+
 export async function registerTeam(
   _prevState: RegisterState,
   formData: FormData,
@@ -196,8 +211,8 @@ export async function registerTeam(
     return { error: REGISTRATION_ERROR_MESSAGES[result.errorCode] };
   }
 
-  revalidatePath(`/${simSlug}/register`);
-  redirect(`/${simSlug}/register`);
+  revalidateRegisterPages(simSlug, champ.slug);
+  redirect(eventRegisterPath(simSlug, champ.slug));
 }
 
 export type WithdrawState = { error: string } | { success: true };
@@ -345,7 +360,7 @@ export async function withdrawFromTeam(
     await adminClient.from('teams').delete().eq('id', teamId);
   }
 
-  revalidatePath(`/${simSlug}/register`);
+  revalidateRegisterPages(simSlug, champ.slug);
   return { success: true };
 }
 
@@ -452,6 +467,6 @@ export async function updateRegistration(
     return { error: 'Failed to update team name — contact an admin' };
   }
 
-  revalidatePath(`/${simSlug}/register`);
+  revalidateRegisterPages(simSlug, champ.slug);
   return { success: true };
 }
