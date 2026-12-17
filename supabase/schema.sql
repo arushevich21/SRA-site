@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Pjh46PkXkCKTJEtlYXpSr1rqEfBhnr30FtjPXeP0RkZUAf6Glt5KneqYsvifnCy
+\restrict VE4gEfiqRVfT7KttNpJLwIRLwBGQLRVL7wfgsz8TPX8v0kIJzinZmXgadW8vJ7g
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.10
@@ -785,13 +785,14 @@ DECLARE
   v_driver_id          uuid;
   v_driver_division    integer;
   v_registrant_found   boolean := false;
+  v_requires_division  boolean;
 BEGIN
   IF p_drivers IS NULL OR jsonb_array_length(p_drivers) = 0 THEN
     RAISE EXCEPTION 'EMPTY_ROSTER: at least one driver is required';
   END IF;
 
-  SELECT max_registrations, min_team_size, max_team_size, shared_car
-    INTO v_max, v_min_team_size, v_max_team_size, v_shared_car
+  SELECT max_registrations, min_team_size, max_team_size, shared_car, requires_division
+    INTO v_max, v_min_team_size, v_max_team_size, v_shared_car, v_requires_division
   FROM championships
   WHERE registration_key = p_championship_key
   LIMIT 1;
@@ -815,15 +816,19 @@ BEGIN
       RAISE EXCEPTION 'DRIVER_NOT_FOUND: %', v_driver_id;
     END IF;
 
-    IF v_driver_division IS NULL THEN
-      RAISE EXCEPTION 'DIVISION_UNASSIGNED: %', v_driver_id;
-    END IF;
+    -- Grading checks only apply to a championship that grades. Without
+    -- them v_division_id stays NULL and the entry is written ungraded.
+    IF v_requires_division THEN
+      IF v_driver_division IS NULL THEN
+        RAISE EXCEPTION 'DIVISION_UNASSIGNED: %', v_driver_id;
+      END IF;
 
-    IF v_division_id IS NULL THEN
-      v_division_id := v_driver_division;
-    ELSIF v_division_id != v_driver_division THEN
-      RAISE EXCEPTION 'DIVISION_MISMATCH: driver % is division %, expected %',
-        v_driver_id, v_driver_division, v_division_id;
+      IF v_division_id IS NULL THEN
+        v_division_id := v_driver_division;
+      ELSIF v_division_id != v_driver_division THEN
+        RAISE EXCEPTION 'DIVISION_MISMATCH: driver % is division %, expected %',
+          v_driver_id, v_driver_division, v_division_id;
+      END IF;
     END IF;
   END LOOP;
 
@@ -2219,6 +2224,29 @@ CREATE TABLE public.championship_division_nights (
 --
 
 COMMENT ON TABLE public.championship_division_nights IS 'Series-level race-night rule: days after a round''s own date that each division races. Authoring input for championship_round_division_times, which is regenerated from this on save and is what the site actually reads. A division with no row races on the round date.';
+
+
+--
+-- Name: championship_presets; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.championship_presets (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    name text NOT NULL,
+    description text,
+    template jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT championship_presets_name_not_blank CHECK ((btrim(name) <> ''::text)),
+    CONSTRAINT championship_presets_template_is_object CHECK ((jsonb_typeof(template) = 'object'::text))
+);
+
+
+--
+-- Name: TABLE championship_presets; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.championship_presets IS 'Named starting points for the admin New Event form. template is the form''s PresetTemplate shape (jsonb), stripped of anything unique per event. Admin-only: RLS on, no policies.';
 
 
 --
@@ -3635,6 +3663,43 @@ CREATE TABLE public.tracks (
 
 
 --
+-- Name: wrapped_cards; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wrapped_cards (
+    season text NOT NULL,
+    steam_id text NOT NULL,
+    driver_id uuid,
+    share_token text NOT NULL,
+    card jsonb NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: wrapped_seasons; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wrapped_seasons (
+    season text NOT NULL,
+    summary jsonb NOT NULL,
+    generated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: wrapped_views; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wrapped_views (
+    driver_id uuid NOT NULL,
+    season text NOT NULL,
+    seen_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: acc_cars acc_cars_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3872,6 +3937,22 @@ ALTER TABLE ONLY public.championship_accsm_targets
 
 ALTER TABLE ONLY public.championship_division_nights
     ADD CONSTRAINT championship_division_nights_pkey PRIMARY KEY (championship_id, division_id);
+
+
+--
+-- Name: championship_presets championship_presets_name_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.championship_presets
+    ADD CONSTRAINT championship_presets_name_unique UNIQUE (name);
+
+
+--
+-- Name: championship_presets championship_presets_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.championship_presets
+    ADD CONSTRAINT championship_presets_pkey PRIMARY KEY (id);
 
 
 --
@@ -4296,6 +4377,38 @@ ALTER TABLE ONLY public.track_layouts
 
 ALTER TABLE ONLY public.tracks
     ADD CONSTRAINT tracks_pkey PRIMARY KEY (base_track_key);
+
+
+--
+-- Name: wrapped_cards wrapped_cards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_cards
+    ADD CONSTRAINT wrapped_cards_pkey PRIMARY KEY (season, steam_id);
+
+
+--
+-- Name: wrapped_cards wrapped_cards_share_token_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_cards
+    ADD CONSTRAINT wrapped_cards_share_token_key UNIQUE (share_token);
+
+
+--
+-- Name: wrapped_seasons wrapped_seasons_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_seasons
+    ADD CONSTRAINT wrapped_seasons_pkey PRIMARY KEY (season);
+
+
+--
+-- Name: wrapped_views wrapped_views_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_views
+    ADD CONSTRAINT wrapped_views_pkey PRIMARY KEY (driver_id, season);
 
 
 --
@@ -4740,6 +4853,13 @@ CREATE INDEX track_layouts_game_idx ON public.track_layouts USING btree (game);
 
 
 --
+-- Name: wrapped_cards_driver_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX wrapped_cards_driver_idx ON public.wrapped_cards USING btree (driver_id);
+
+
+--
 -- Name: acc_race_sessions acc_race_sessions_set_updated_at; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -4765,6 +4885,13 @@ CREATE TRIGGER championship_accsm_targets_updated_at BEFORE UPDATE ON public.cha
 --
 
 CREATE TRIGGER championship_division_nights_updated_at BEFORE UPDATE ON public.championship_division_nights FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+
+--
+-- Name: championship_presets championship_presets_updated_at; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER championship_presets_updated_at BEFORE UPDATE ON public.championship_presets FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 
 --
@@ -5478,6 +5605,22 @@ ALTER TABLE ONLY public.track_layouts
 
 
 --
+-- Name: wrapped_cards wrapped_cards_driver_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_cards
+    ADD CONSTRAINT wrapped_cards_driver_id_fkey FOREIGN KEY (driver_id) REFERENCES public.drivers(id) ON DELETE SET NULL;
+
+
+--
+-- Name: wrapped_views wrapped_views_driver_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wrapped_views
+    ADD CONSTRAINT wrapped_views_driver_id_fkey FOREIGN KEY (driver_id) REFERENCES public.drivers(id) ON DELETE CASCADE;
+
+
+--
 -- Name: acc_cars; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -5701,6 +5844,12 @@ ALTER TABLE public.championship_accsm_targets ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.championship_division_nights ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: championship_presets; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.championship_presets ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: championship_round_division_times; Type: ROW SECURITY; Schema: public; Owner: -
@@ -6232,8 +6381,26 @@ CREATE POLICY tracks_select_all ON public.tracks FOR SELECT USING (true);
 
 
 --
+-- Name: wrapped_cards; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.wrapped_cards ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: wrapped_seasons; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.wrapped_seasons ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: wrapped_views; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.wrapped_views ENABLE ROW LEVEL SECURITY;
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Pjh46PkXkCKTJEtlYXpSr1rqEfBhnr30FtjPXeP0RkZUAf6Glt5KneqYsvifnCy
+\unrestrict VE4gEfiqRVfT7KttNpJLwIRLwBGQLRVL7wfgsz8TPX8v0kIJzinZmXgadW8vJ7g
 
