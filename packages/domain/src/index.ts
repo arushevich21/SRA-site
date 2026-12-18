@@ -75,6 +75,8 @@ export {
   type StandingsRoundResult,
 } from './standings-order.js';
 
+export { applyDropRounds, type DropRoundsResult } from './drop-rounds.js';
+
 // UNUSED as of 2026-08-14: built for a Hot Stint Qualifying ingest pipeline
 // that turned out to be unnecessary (that data already exists, correct,
 // written by an external bot into acc_hotstint_leaderboard/
