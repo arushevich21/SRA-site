@@ -63,6 +63,11 @@ export async function ChampionshipStandingsBody({
   );
 }
 
+// LMU standings are copied over from SimGrid, whose totals count every round.
+// We apply the drop round ourselves at render time (see ClassGroupTable), so
+// the upload stays SimGrid's JSON untouched. Other sims keep SimGrid's total.
+const LMU_DROP_ROUNDS = 1;
+
 async function LocalStandingsSection({ champ }: { champ: ChampionshipContent }) {
   const key = getStandingsKey(champ)!;
   const localStandings = await readStandings(key);
@@ -82,7 +87,10 @@ async function LocalStandingsSection({ champ }: { champ: ChampionshipContent }) 
 
   return (
     <div>
-      <ClassStandingsTabs groups={localStandings} />
+      <ClassStandingsTabs
+        groups={localStandings}
+        dropRounds={champ.game === 'LMU' ? LMU_DROP_ROUNDS : 0}
+      />
       {champ.resultsUrl && (
         <div className="mt-8 pt-5 border-t border-line">
           <a

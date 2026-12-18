@@ -6,13 +6,15 @@ import { ClassGroupTable } from './ClassGroupTable';
 
 export function ClassStandingsTabs({
   groups,
+  dropRounds = 0,
 }: {
   groups: ExportedClassGroup[];
+  dropRounds?: number;
 }) {
   const [activeTab, setActiveTab] = useState(0);
 
   if (groups.length === 1) {
-    return <ClassGroupTable group={groups[0]} />;
+    return <ClassGroupTable group={groups[0]} dropRounds={dropRounds} />;
   }
 
   return (
@@ -34,7 +36,7 @@ export function ClassStandingsTabs({
           </button>
         ))}
       </div>
-      <ClassGroupTable group={groups[activeTab]} />
+      <ClassGroupTable group={groups[activeTab]} dropRounds={dropRounds} />
     </div>
   );
 }
