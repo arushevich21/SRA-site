@@ -12,7 +12,12 @@ import { BackLink } from '@/components/BackLink';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const driver = await getDriverProfile((await params).id);
-  return { title: driver ? `${bareDriverName(driver.display_name)} — Head to Head` : 'Driver not found' };
+  if (!driver) return { title: 'Driver not found' };
+  const name = bareDriverName(driver.display_name);
+  return {
+    title: `${name} — Head to Head`,
+    description: `Compare ${name} with any other Sim Racing Alliance driver.`,
+  };
 }
 
 type Rival = { id: string; name: string; number: number | null; meetings: number; ahead: number; behind: number };

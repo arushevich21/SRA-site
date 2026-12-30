@@ -104,6 +104,25 @@ export const getChampionships = cache(async (): Promise<ChampionshipContent[]> =
   }
 });
 
+// For the root layout's nav and finished seasons' boards. Next caps a page's
+// cache lifetime at the shortest cache read during its render, layout included,
+// so a 5 min read in the root layout re-rendered every page on the site every
+// 5 minutes, archived seasons included. This copy lasts a day; admin saves still drop it at once
+// through the tag. If the read fails, use getChampionships instead, whose
+// 5 min lifetime keeps a page from holding seed content for the day.
+const cachedChampionshipsDaily = unstable_cache(loadChampionships, ['championships-daily-v1'], {
+  revalidate: 86_400,
+  tags: [CHAMPIONSHIPS_TAG],
+});
+
+export const getChampionshipsDaily = cache(async (): Promise<ChampionshipContent[]> => {
+  try {
+    return await cachedChampionshipsDaily();
+  } catch {
+    return getChampionships();
+  }
+});
+
 // ── Admin reads (include the DB id, never exposed to the public render layer) ──
 
 export type ChampionshipAdminSummary = {

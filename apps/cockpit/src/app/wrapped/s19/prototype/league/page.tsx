@@ -10,7 +10,7 @@ import { buildLeagueLive } from '@/lib/wrapped/snapshot';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'League Wrapped preview · SRA',
+  title: 'League Wrapped preview',
   robots: { index: false, follow: false },
 };
 

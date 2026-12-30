@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formatInTimeZone } from 'date-fns-tz';
@@ -13,6 +14,15 @@ import { resolveCarLogo } from '@/lib/acc/manufacturer-logo';
 import { resolveAccTrackName } from '@/lib/acc/track-name';
 import { EVENT_SOURCE_TIMEZONE } from '@/lib/event-time';
 import { getCurrentPrequalEvent, getPrequalBoard, type PrequalBoard } from '@/lib/acc/prequal-store';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (): Metadata => ({
+    title: 'Endurance Hot Lap Leaderboard',
+    description: 'Pre-qualifying times for the ACC GT3 Endurance Series, ranked by the average of each entry’s best 3 laps.',
+  }));
+}
+
 // showEndurance is forced true here — you're on the endurance page.
 
 // Endurance pre-qualifying board. Laps arrive via the ACC cron (lib/acc/

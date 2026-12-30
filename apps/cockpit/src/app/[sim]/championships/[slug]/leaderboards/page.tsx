@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getChampionships } from '@/lib/championships-store';
 import { ChampionshipLeaderboardsBody } from '@/components/ChampionshipLeaderboardsBody';
+import { championshipMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; slug: string }> }) {
+  return championshipMetadata(params, (champ, sim): Metadata => ({
+    title: `${champ.title} Leaderboards`,
+    description: `Lap time leaderboards for ${champ.title} on ${sim.displayName}.`,
+  }));
+}
 
 // AC Evo hot laps refresh via cron (see api/cron/refresh-leaderboard), which
 // revalidates the matching [sim]/leaderboards/[track] paths on-demand — this

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ServerFleetBody } from './ServerFleetBody';
 
 export const metadata: Metadata = {
-  title: 'Server Info — SRA',
+  title: 'Server Info',
   description:
     'Live status of every Sim Racing Alliance race server across ACC and Assetto Corsa Evo — what is running, on which track, and who is on it.',
 };

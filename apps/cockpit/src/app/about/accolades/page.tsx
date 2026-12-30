@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import pastSeasonsData from '../../../content/seasons_clean.json';
+
+export const metadata: Metadata = {
+  title: 'Accolades',
+  description:
+    'Sim Racing Alliance division champions, season by season.',
+};
 
 type SeasonEntry = {
   championshipType: string;

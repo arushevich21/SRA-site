@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Leaderboards',
+  description:
+    'Sim Racing Alliance lap time leaderboards.',
+};
+
 export default function LeaderboardsPage() {
   return (
     <section className="max-w-[1280px] mx-auto px-7 pt-14 pb-24">

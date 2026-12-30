@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -25,6 +26,14 @@ import { eventInstant } from '@/lib/event-time';
 import { GameLabel } from '@/components/GameLabel';
 import { DivisionBadge } from '@/components/DivisionBadge';
 import { LocalScheduleDate } from '@/components/LocalScheduleDateTime';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.game} Results`,
+    description: `Sim Racing Alliance race results on ${sim.displayName}, by championship and round.`,
+  }));
+}
 
 // The results hub: one place to find any race's results without going
 // through the calendar. Championship rounds first (per division for a

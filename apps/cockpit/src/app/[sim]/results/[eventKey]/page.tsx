@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -6,6 +7,20 @@ import { getAccTrack } from '@/lib/acc/tracks';
 import { ResultsTabs } from '@/components/ResultsTabs';
 import { getDriverInfoBySteamIds } from '@/lib/driver-lookup';
 import { cleanServerName } from '@/lib/acc/server-name';
+import { accTrackMetadata } from '@/lib/page-metadata';
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { sim: slug, eventKey } = await params;
+  if (slug !== 'acc') return {};
+  const { sessions } = await getAccRaceEvent(decodeURIComponent(eventKey));
+  const header = sessions.find((s) => s.sessionType === 'Race') ?? sessions[0];
+  if (!header) return {};
+  const serverName = cleanServerName(header.serverName);
+  return accTrackMetadata(slug, header.track, (trackName) => ({
+    title: `${trackName} Results`,
+    description: `ACC session results from ${trackName}${serverName ? `, ${serverName}` : ''}.`,
+  }));
+}
 
 // Single event's sessions — bounded (one race's worth of results, not
 // unbounded per-track history). No documented reason for force-dynamic and

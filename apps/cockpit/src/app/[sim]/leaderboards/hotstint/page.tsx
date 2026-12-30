@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { TrackList, type TrackWithTopTimes } from '@/components/TrackList';
@@ -7,6 +8,14 @@ import { hasSeasonalContent, hasEnduranceReleased } from '@/lib/seasonal-leaderb
 import { getAccTracks, toTrackSummary, toTrackTopEntry } from '@/lib/acc/tracks';
 import { getAccTrackTopStints, getAccStintTrackStats } from '@/lib/acc/hotstint';
 import { hasHotStintQualifyingContent, hasJagoffContent } from '@/lib/acc/hot-stint-store';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.game} Hot Stint Leaderboards`,
+    description: 'Drivers ranked by the average of their best 5 consecutive valid laps, track by track.',
+  }));
+}
 
 // See [sim]/leaderboards/page.tsx — same cron-driven refresh cadence.
 export const revalidate = 300;

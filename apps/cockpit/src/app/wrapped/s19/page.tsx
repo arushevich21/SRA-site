@@ -13,7 +13,7 @@ import { WrappedViewer } from './WrappedViewer';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Season 19 Wrapped · Sim Racing Alliance',
+  title: 'Season 19 Wrapped',
   description: 'Your Season 19 GT3 Team Series, wrapped.',
 };
 

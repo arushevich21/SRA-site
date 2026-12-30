@@ -1,9 +1,18 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { LeaderboardTabs } from '@/components/LeaderboardTabs';
 import { GameLabel } from '@/components/GameLabel';
 import { getHotlapSeasons, hasEnduranceReleased } from '@/lib/seasonal-leaderboard';
 import { hasHotStintQualifyingContent, hasJagoffContent } from '@/lib/acc/hot-stint-store';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (): Metadata => ({
+    title: 'Seasonal Hot Lap Leaderboards',
+    description: 'The fastest ACC laps of the season, track by track.',
+  }));
+}
 
 // Season now lives in the URL path (see seasonal/[season]/page.tsx) so that
 // page can be ISR'd — searchParams forces dynamic rendering regardless of any

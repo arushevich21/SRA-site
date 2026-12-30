@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { LeaderboardTabs } from '@/components/LeaderboardTabs';
@@ -5,6 +6,14 @@ import { GameLabel } from '@/components/GameLabel';
 import { hasEnduranceReleased } from '@/lib/seasonal-leaderboard';
 import { getHotStintSeasons } from '@/lib/acc/hotstint';
 import { hasHotStintQualifyingContent, hasJagoffContent } from '@/lib/acc/hot-stint-store';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (): Metadata => ({
+    title: 'Seasonal Hot Stint Leaderboards',
+    description: 'The best ACC hot stint averages of the season, track by track.',
+  }));
+}
 
 // See ../../seasonal/page.tsx (Hot Lap) — same pattern: season moved from
 // ?season= to the path so the content page can be ISR'd. This page stays

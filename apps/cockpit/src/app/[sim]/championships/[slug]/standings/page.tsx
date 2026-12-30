@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getChampionships } from '@/lib/championships-store';
 import { ChampionshipStandingsBody } from '@/components/ChampionshipStandingsBody';
+import { championshipMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; slug: string }> }) {
+  return championshipMetadata(params, (champ, sim): Metadata => ({
+    title: `${champ.title} Standings`,
+    description: `Championship standings for ${champ.title} on ${sim.displayName}.`,
+  }));
+}
 
 // See [sim]/standings/page.tsx — same mixed Emperor/admin-upload data source.
 //

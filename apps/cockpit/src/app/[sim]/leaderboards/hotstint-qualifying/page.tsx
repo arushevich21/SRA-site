@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { accCarManufacturerIconName, msToLaptime } from '@sra/domain';
 import { getSimBySlug } from '@/content/sims';
@@ -27,6 +28,14 @@ import {
   CLASSIFICATION_TRACK_BY_SEASON,
   HOT_STINT_QUALIFYING_DEADLINE_SLUG,
 } from '@/lib/acc/hot-stint-deadline';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (): Metadata => ({
+    title: 'Hot Stint Qualifying',
+    description: 'Hot Stint Qualifying ranks each ACC driver by the average of their best 5 consecutive valid laps.',
+  }));
+}
 
 // Data is written by an external bot on its own schedule, not a cron in this
 // app (see lib/acc/hot-stint-store.ts) — revalidate, not force-dynamic, same

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { redirect } from 'next/navigation';
 import Image from 'next/image';
@@ -5,6 +6,11 @@ import Link from 'next/link';
 import SteamLinkForm from './SteamLinkForm';
 import ProfileDetailsForm from './ProfileDetailsForm';
 import DriverPhotoForm from './DriverPhotoForm';
+
+export const metadata: Metadata = {
+  title: 'My Profile',
+  description: 'Your Sim Racing Alliance driver profile.',
+};
 
 export const dynamic = 'force-dynamic';
 

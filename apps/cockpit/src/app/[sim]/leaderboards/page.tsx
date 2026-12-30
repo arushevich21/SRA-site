@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { TrackList, type TrackWithTopTimes } from '@/components/TrackList';
@@ -7,6 +8,14 @@ import { hasSeasonalContent, hasEnduranceReleased } from '@/lib/seasonal-leaderb
 import { hasHotStintQualifyingContent, hasJagoffContent } from '@/lib/acc/hot-stint-store';
 import { getAccTracks, getAccTrackTopTimes, getAccTrackStats, toTrackSummary, toTrackTopEntry } from '@/lib/acc/tracks';
 import { getLeaderboardTracksWithTopTimes } from '@/lib/leaderboard-tracks';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.game} Hot Lap Leaderboards`,
+    description: `The fastest laps on Sim Racing Alliance servers in ${sim.displayName}, track by track.`,
+  }));
+}
 
 // Hotlaps refresh via a cron job every ~10 min (see api/cron/refresh-*-leaderboard) —
 // ISR ceiling here as a safety net; the cron busts this on-demand via revalidatePath.

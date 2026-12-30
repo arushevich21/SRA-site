@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { accCarManufacturerIconName, accCarModelName, msToLaptime } from '@sra/domain';
 import { getSimBySlug } from '@/content/sims';
@@ -22,6 +23,14 @@ import {
 } from '@/lib/acc/hot-stint-store';
 import { getCalendarEventBySlug } from '@/lib/calendar-events-store';
 import { HOT_STINT_QUALIFYING_DEADLINE_SLUG } from '@/lib/acc/hot-stint-deadline';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (): Metadata => ({
+    title: 'Jagoff Leaderboard',
+    description: 'An in-house side competition: the fastest Hot Stint average of the season, Jaguar G3 only.',
+  }));
+}
 
 // Same id getJagoffBoard filters on — see hot-stint-store.ts for why it's
 // hardcoded rather than imported from the content-layer car-name map.

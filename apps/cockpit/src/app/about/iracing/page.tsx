@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import { GameLabel } from '@/components/GameLabel';
+
+export const metadata: Metadata = {
+  title: 'iRacing',
+  description:
+    'Race format and schedule for Sim Racing Alliance Thursday night iRacing events.',
+};
 
 export default function IRacingPage() {
   const schedule = [

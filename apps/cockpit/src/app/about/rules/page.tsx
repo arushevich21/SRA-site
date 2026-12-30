@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Rules & Regulations',
+  description:
+    'The rules and regulations for Sim Racing Alliance events.',
+};
+
 const TOC = [
   { id: 'mission', label: '1. Mission Statement' },
   { id: 'conduct', label: '2. Code of Conduct' },

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -19,6 +20,20 @@ import {
 } from '@/lib/acc/race-results-store';
 import { getDriverInfoBySteamIds } from '@/lib/driver-lookup';
 import { eventInstant } from '@/lib/event-time';
+import { championshipMetadata } from '@/lib/page-metadata';
+
+export async function generateMetadata({ params }: PageProps) {
+  const roundNumber = Number((await params).round);
+  return championshipMetadata(params, (champ, sim): Metadata => {
+    const round = champ.schedule.find((r) => r.round === roundNumber);
+    // A teased championship's tracks aren't public yet, so don't name one.
+    if (!round || champ.teaserOnly) return {};
+    return {
+      title: `Round ${round.round} Results: ${round.track}`,
+      description: `${champ.title} on ${sim.displayName}: results from round ${round.round} at ${round.track}.`,
+    };
+  });
+}
 
 type PageProps = {
   params: Promise<{ sim: string; slug: string; round: string }>;

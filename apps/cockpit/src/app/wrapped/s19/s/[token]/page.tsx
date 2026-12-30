@@ -28,7 +28,7 @@ export async function generateMetadata({
   const card = await getCardByToken(token);
   if (!card)
     return {
-      title: 'Season 19 Wrapped · Sim Racing Alliance',
+      title: 'Season 19 Wrapped',
       robots: { index: false, follow: false },
     };
   const base = await origin();
@@ -36,7 +36,7 @@ export async function generateMetadata({
   const title = `${card.name}'s Season 19 Wrapped`;
   const description = `${card.archetype.title}. ${Math.round(card.numbers.km).toLocaleString('en-US')} km in the GT3 Team Series.`;
   return {
-    title: `${title} · Sim Racing Alliance`,
+    title,
     description,
     robots: { index: false, follow: false },
     openGraph: {

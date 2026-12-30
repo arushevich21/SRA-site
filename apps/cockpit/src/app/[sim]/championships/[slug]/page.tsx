@@ -1,9 +1,18 @@
+import type { Metadata } from 'next';
 import { accsmChampionshipIds } from '@/content/championships';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getChampionships } from '@/lib/championships-store';
 import { RealChampionshipBlock } from '@/app/championships/RealChampionshipBlock';
 import { matchAccRoundsToResultEvents } from '@/lib/acc/race-results-store';
+import { championshipMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; slug: string }> }) {
+  return championshipMetadata(params, (champ, sim): Metadata => ({
+    title: champ.title,
+    description: `Schedule, race format and entry details for ${champ.title} on ${sim.displayName}.`,
+  }));
+}
 
 export default async function ChampionshipDetailPage({
   params,

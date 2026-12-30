@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getAccLeaderboardShell } from '@/lib/acc/leaderboard-shell';
@@ -9,6 +10,19 @@ import {
   SweatshopTrackCards,
   sweatshopBasePath,
 } from '@/components/sweatshop/SweatshopChrome';
+import { accTrackMetadata } from '@/lib/page-metadata';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ sim: string; season: string; track: string }>;
+}): Promise<Metadata> {
+  const { sim, season, track } = await params;
+  return accTrackMetadata(sim, track, (trackName) => ({
+    title: `${trackName} ${season} Sweatshop`,
+    description: `Who turned the most laps at ${trackName} on the Sim Racing Alliance hot lap servers in ${season}.`,
+  }));
+}
 
 // Sweatshop, by track: one week's (track's) lap counts, with the season's
 // calendar as a picker across the top. Unreleased rounds of the live season

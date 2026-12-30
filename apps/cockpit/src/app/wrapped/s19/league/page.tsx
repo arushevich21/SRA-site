@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = 'Season 19 of the GT3 Team Series, wrapped';
   const description = 'The season in numbers, its standouts, and the Season 19 champions.';
   return {
-    title: `${title} · Sim Racing Alliance`,
+    title,
     description,
     openGraph: { title, description, images: [{ url: image, width: 1080, height: 1350 }] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },

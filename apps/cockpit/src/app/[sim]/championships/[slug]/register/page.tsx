@@ -1,8 +1,17 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getChampionships } from '@/lib/championships-store';
 import { RegisterBody } from '@/app/[sim]/register/RegisterBody';
 import { findChampionshipWithMyClaim, isWithdrawWindow } from '@/lib/registration-claims';
+import { championshipMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; slug: string }> }) {
+  return championshipMetadata(params, (champ, sim): Metadata => ({
+    title: `${champ.title} Registration`,
+    description: `Sign up for ${champ.title} on ${sim.displayName}.`,
+  }));
+}
 
 export const dynamic = 'force-dynamic';
 

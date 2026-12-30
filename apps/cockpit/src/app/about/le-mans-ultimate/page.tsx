@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Le Mans Ultimate',
+  description:
+    'Multiclass Mayhem, the Sim Racing Alliance championship on Le Mans Ultimate.',
+};
 
 export default function LeMansUltimatePage() {
   return (

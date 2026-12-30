@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import pastSeasonsData from '../../content/seasons_clean.json';
 import { getChampionships } from '@/lib/championships-store';
 import { getAccRaceEvents, matchAccRoundsToResultEventsFrom } from '@/lib/acc/race-results-store';
@@ -5,6 +6,12 @@ import { accsmChampionshipIds, type ChampionshipContent } from '@/content/champi
 import { DivisionGroup } from './division-group';
 import { RealChampionshipBlock } from './RealChampionshipBlock';
 import { SectionLabel } from './shared';
+
+export const metadata: Metadata = {
+  title: 'Championships',
+  description:
+    'Active, upcoming and past Sim Racing Alliance championships, with schedules, race formats and results.',
+};
 
 // ── past seasons data ────────────────────────────────────────────────────────
 

@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Collapsible } from '@/components/Collapsible';
 import { getPublicBop, type PublicBopCar } from '@/lib/public-bop';
+
+export const metadata: Metadata = {
+  title: 'Custom BoP',
+  description:
+    'Ballast and restrictor for every GT3 car at every track in Sim Racing Alliance ACC events.',
+};
 
 // BoP table only changes via the admin BoP editor — static, busted on-demand
 // by revalidatePath in admin/bop/actions.ts.

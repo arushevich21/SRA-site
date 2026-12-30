@@ -22,8 +22,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id, otherId } = await params;
   const [a, b] = await Promise.all([getDriverProfile(id), getDriverProfile(otherId)]);
+  if (!a || !b) return { title: 'Head to Head' };
+  const versus = `${bareDriverName(a.display_name)} vs ${bareDriverName(b.display_name)}`;
   return {
-    title: a && b ? `${bareDriverName(a.display_name)} vs ${bareDriverName(b.display_name)}` : 'Head to Head',
+    title: versus,
+    description: `${versus}: their Sim Racing Alliance records, head to head.`,
   };
 }
 

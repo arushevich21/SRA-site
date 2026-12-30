@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import {
   HOT_LAP_TIMES,
@@ -7,6 +8,12 @@ import {
   type LapTimeEntry,
 } from '@/content/reference-lap-times';
 import { Collapsible } from '@/components/Collapsible';
+
+export const metadata: Metadata = {
+  title: 'Reference Lap Times',
+  description:
+    'GT3 hot lap and hot stint reference times for Assetto Corsa Competizione, track by track.',
+};
 
 const DIVISIONS = [
   { key: 'div1' as const, logo: '/badges/Division 1.png', alt: 'Division 1' },

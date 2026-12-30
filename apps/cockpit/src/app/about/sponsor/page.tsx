@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Support SRA',
+  description:
+    'Donations and sponsorships keep Sim Racing Alliance servers running. See the Patreon tiers.',
+};
+
 export default function SponsorPage() {
   const tiers = [
     {
