@@ -1,9 +1,18 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { accsmChampionshipIds, getStandingsKey } from '@/content/championships';
 import { getChampionships } from '@/lib/championships-store';
 import { ChampionshipStandingsBody } from '@/components/ChampionshipStandingsBody';
 import { GameLabel } from '@/components/GameLabel';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.game} Standings`,
+    description: `Current Sim Racing Alliance championship standings on ${sim.displayName}.`,
+  }));
+}
 
 // Standings change only when Emperor posts new race results or an admin
 // uploads standings (a few times a week at most) — a 5-minute ceiling keeps

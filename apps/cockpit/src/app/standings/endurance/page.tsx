@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { readStandings } from '../../../lib/standings-store';
 import { EnduranceStandings } from '../../../components/EnduranceStandings';
+
+export const metadata: Metadata = {
+  title: 'GT3 Endurance Series Standings',
+  description:
+    'Season 3 standings for the GT3 Endurance Series on Assetto Corsa Competizione, by Open, Silver and Bronze class.',
+};
 
 // Purely admin-upload-backed (no live API) — static, busted on-demand by
 // revalidatePath in admin/standings/actions.ts when new standings are uploaded.

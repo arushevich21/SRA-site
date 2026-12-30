@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getChampionships } from '@/lib/championships-store';
@@ -6,6 +7,14 @@ import { SectionLabel } from '@/app/championships/shared';
 import { GameLabel } from '@/components/GameLabel';
 import { getAccRaceEvents, matchAccRoundsToResultEventsFrom } from '@/lib/acc/race-results-store';
 import { accsmChampionshipIds, type ChampionshipContent } from '@/content/championships';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.game} Championships`,
+    description: `Active and upcoming Sim Racing Alliance championships on ${sim.displayName}.`,
+  }));
+}
 
 export default async function SimChampionshipsPage({
   params,

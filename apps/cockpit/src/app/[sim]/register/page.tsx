@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +12,14 @@ import {
   isWithdrawWindow,
 } from '@/lib/registration-claims';
 import { RegisterBody } from './RegisterBody';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.game} Registration`,
+    description: `Sign up for Sim Racing Alliance events on ${sim.displayName}.`,
+  }));
+}
 
 export const dynamic = 'force-dynamic';
 

@@ -19,7 +19,12 @@ export const revalidate = 3600;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const driver = await getDriverProfile((await params).id);
-  return { title: driver ? `${bareDriverName(driver.display_name)} — Driver Stats` : 'Driver not found' };
+  if (!driver) return { title: 'Driver not found' };
+  const name = bareDriverName(driver.display_name);
+  return {
+    title: `${name} — Driver Stats`,
+    description: `Race results and lap times for ${name} in Sim Racing Alliance.`,
+  };
 }
 
 export default async function DriverPage({ params }: { params: Promise<{ id: string }> }) {

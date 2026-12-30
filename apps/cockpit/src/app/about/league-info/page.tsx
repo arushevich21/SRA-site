@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'League Info',
+  description:
+    'How Sim Racing Alliance works: a North American, PC-based league for competitive, clean racing. See the series we run and how to join.',
+};
+
 export default function LeagueInfoPage() {
   return (
     <section className="max-w-[1280px] mx-auto px-7 pt-14 pb-24">

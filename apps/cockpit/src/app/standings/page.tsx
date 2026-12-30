@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { readStandings } from '../../lib/standings-store';
 import { GT3TeamStandings } from '../../components/GT3TeamStandings';
+
+export const metadata: Metadata = {
+  title: 'GT3 Team Series Standings',
+  description:
+    'Season 19 standings for the GT3 Team Series on Assetto Corsa Competizione.',
+};
 
 // Purely admin-upload-backed (no live API) — static, busted on-demand by
 // revalidatePath in admin/standings/actions.ts when new standings are uploaded.

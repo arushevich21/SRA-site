@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import { supabase as adminClient } from '@/lib/supabase';
 import Link from 'next/link';
 import NumberChecker, { type TakenEntry } from './NumberChecker';
 import NumberBrowser from './NumberBrowser';
+
+export const metadata: Metadata = {
+  title: 'Driver Number Registry',
+  description:
+    'Check whether a driver number is free, or browse every open number from 2 to 999.',
+};
 
 // Busted on demand by revalidatePath in admin/numbers + profile actions, but
 // numbers also change in SQL (a champion handover runs in the SQL editor),

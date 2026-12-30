@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import { getSiteTotals, getStatsLeaderboards } from '@/lib/site-stats';
 import { StatsLeaderboard } from '@/components/StatsLeaderboard';
+
+export const metadata: Metadata = {
+  title: 'Statistics',
+  description:
+    'Laps, sessions and drivers across Sim Racing Alliance servers, with all-time driver leaderboards.',
+};
 
 // Reads the nightly rollups (refreshed 09:15 UTC), so an hourly regenerate
 // is plenty — same cadence as the driver pages.

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc --build",
+    "typecheck": "tsc --build && pnpm --filter cockpit typecheck",
     "test": "vitest run",
     "prepare": "husky"
   },

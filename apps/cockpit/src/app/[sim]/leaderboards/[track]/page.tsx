@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -18,6 +19,24 @@ import {
   toTrackTopEntry as toAccTrackTopEntry,
 } from '@/lib/acc/tracks';
 import { AccTrackLeaderboard } from '@/components/AccTrackLeaderboard';
+import { accTrackMetadata } from '@/lib/page-metadata';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ sim: string; track: string }>;
+}): Promise<Metadata> {
+  const { sim: simSlug, track: trackKey } = await params;
+  const sim = getSimBySlug(simSlug);
+  if (!sim) return {};
+  const build = (trackName: string): Metadata => ({
+    title: `${trackName} Hot Laps`,
+    description: `The fastest laps at ${trackName} on Sim Racing Alliance servers in ${sim.displayName}.`,
+  });
+  if (sim.game === 'ACC') return accTrackMetadata(simSlug, trackKey, build);
+  const track = await findLeaderboardTrack(sim.game, trackKey);
+  return track ? build(track.displayName) : {};
+}
 
 // Was force-dynamic: caching this route (ISR + generateStaticParams) once
 // required capping entries per class to stay under Vercel's ISR page-size

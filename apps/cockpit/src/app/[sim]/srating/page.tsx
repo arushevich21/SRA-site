@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -5,6 +6,14 @@ import { GameLabel } from '@/components/GameLabel';
 import { SRatingLeaderboard } from '@/components/SRatingLeaderboard';
 import { SRatingSelfCard } from '@/components/SRatingSelfCard';
 import { formatComputedAt, getSRatingData } from '@/lib/acc/srating';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (): Metadata => ({
+    title: 'SRAting',
+    description: 'Sim Racing Alliance driver ratings for ACC: 80% pace against reference times, 20% racecraft from race results.',
+  }));
+}
 
 // driver_ratings is populated by an external pipeline on a fixed weekly
 // cadence (Thursday night), not continuously — so this page is refreshed

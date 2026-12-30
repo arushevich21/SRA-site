@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Sim Racing Alliance',
+  title: 'Privacy Policy',
   description: 'How Sim Racing Alliance collects, uses, and stores driver data.',
 };
 

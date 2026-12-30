@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -9,6 +10,18 @@ import { getAccTrack } from '@/lib/acc/tracks';
 import { isPracticeRaceEvent, practiceRaceGroup } from '@/lib/acc/practice-race';
 import { getPracticeRaceEvents } from '@/lib/acc/practice-race-store';
 import { getDriverInfoBySteamIds } from '@/lib/driver-lookup';
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { sim, id, group: groupKey } = await params;
+  const group = practiceRaceGroup(groupKey);
+  if (sim !== 'acc' || !group) return {};
+  const event = await getCalendarEventById(id);
+  if (!event || !isPracticeRaceEvent(event)) return {};
+  return {
+    title: `${event.title} Results (${group.label})`,
+    description: `ACC practice race results for ${group.label}.`,
+  };
+}
 
 // One grid's practice-race results — the same tabs a round's results page
 // shows, headed by the grid's divisions rather than a round number (a

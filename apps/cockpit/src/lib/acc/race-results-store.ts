@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { msToLaptime, mapSessionType } from '@sra/domain';
 import type { AccSessionResult, AccSessionType } from '@sra/shared-types';
@@ -131,7 +132,8 @@ export async function getAccRaceEventSessions(eventKey: string): Promise<AccSess
   return (await getAccRaceEvent(eventKey)).sessions;
 }
 
-export async function getAccRaceEvent(eventKey: string): Promise<AccRaceEventDetail> {
+// React cache(): a results page and its generateMetadata share one read.
+export const getAccRaceEvent = cache(async (eventKey: string): Promise<AccRaceEventDetail> => {
   const { data, error } = await supabase
     .from('acc_race_sessions')
     .select(
@@ -179,7 +181,7 @@ export async function getAccRaceEvent(eventKey: string): Promise<AccRaceEventDet
     return (a.date ?? '').localeCompare(b.date ?? '');
   });
   return { sessions, accsmLinks };
-}
+});
 
 // Loose comparison between a round's authored display name (round.track,
 // e.g. "Mount Panorama") and a session's raw track_key (ACC's own internal

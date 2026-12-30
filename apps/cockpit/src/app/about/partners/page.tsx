@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
+
+export const metadata: Metadata = {
+  title: 'Partners',
+  description:
+    'The companies that partner with Sim Racing Alliance.',
+};
 
 export default function PartnersPage() {
   const featuredPartners = [

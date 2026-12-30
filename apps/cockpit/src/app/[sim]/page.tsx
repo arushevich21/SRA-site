@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -6,6 +7,14 @@ import { getChampionships } from '@/lib/championships-store';
 import { getChampionshipStatus, CHAMPIONSHIP_STATUS_LABELS } from '@/lib/championship-status';
 import { SimHeroVideo } from '@/components/SimHeroVideo';
 import { GameLabel } from '@/components/GameLabel';
+import { simMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string }> }) {
+  return simMetadata(params, (sim): Metadata => ({
+    title: `${sim.displayName}`,
+    description: `Sim Racing Alliance on ${sim.displayName}: championships, race calendar, standings and results.`,
+  }));
+}
 
 const STATUS_DOT_CLASS: Record<string, string> = {
   concluded: 'bg-concluded',

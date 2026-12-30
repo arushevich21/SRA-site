@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { COUNTRIES } from '@/lib/countries';
@@ -12,6 +13,12 @@ import {
   type DirectorySort,
 } from '@/lib/driver-directory';
 import { DriverTierBadge } from '@/components/DriverTierBadge';
+
+export const metadata: Metadata = {
+  title: 'Drivers & Stats',
+  description:
+    'Search the Sim Racing Alliance driver directory and open any driver’s stats.',
+};
 
 // Every number here is live (drivers table + the race/rating rollups) — this
 // page used to be hardcoded. Search/sort/page live in the URL so results are

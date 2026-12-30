@@ -1,7 +1,26 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { isFrozenSeason } from '@/lib/acc/seasons';
 import { StintTrackBody } from '@/app/[sim]/leaderboards/_seasonal/hotstint';
+import { accTrackMetadata } from '@/lib/page-metadata';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ sim: string; season: string; track: string }>;
+}): Promise<Metadata> {
+  const { sim, season, track } = await params;
+  return accTrackMetadata(
+    sim,
+    track,
+    (trackName) => ({
+      title: `${trackName} ${season} Hot Stints`,
+      description: `The best ACC hot stint averages of ${season} at ${trackName}.`,
+    }),
+    { frozen: isFrozenSeason(season) },
+  );
+}
 
 // LIVE route for a Hot Stint (Seasonal) track board (the current season). Rendered per request: the shell
 // comes from the 1h shell cache and the board streams in behind <Suspense>

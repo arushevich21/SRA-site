@@ -1,9 +1,18 @@
+import type { Metadata } from 'next';
 import { accsmChampionshipIds } from '@/content/championships';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getChampionships } from '@/lib/championships-store';
 import { ChampionshipCalendarBody } from '@/components/ChampionshipCalendarBody';
 import { matchAccRoundsToResultEvents } from '@/lib/acc/race-results-store';
+import { championshipMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; slug: string }> }) {
+  return championshipMetadata(params, (champ, sim): Metadata => ({
+    title: `${champ.title} Calendar`,
+    description: `Round-by-round race calendar for ${champ.title} on ${sim.displayName}.`,
+  }));
+}
 
 export default async function ChampionshipCalendarPage({
   params,

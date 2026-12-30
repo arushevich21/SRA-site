@@ -2,7 +2,7 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import type { AccHotLapEntry } from '@sra/shared-types';
 import type { ChampionshipContent } from '@/content/championships';
-import { getChampionships } from './championships-store';
+import { getChampionships, getChampionshipsDaily } from './championships-store';
 import { getCurrentPrequalEvent } from './acc/prequal-store';
 import { accTrackKeyForDisplay } from '@/content/sim-catalog';
 import { ACC_PAST_SEASON_TRACKS } from '@/content/acc-past-season-tracks';
@@ -16,7 +16,7 @@ import {
   type AccBoard,
 } from './acc/tracks';
 import type { TrackWithTopTimes } from '@/components/TrackList';
-import { displaySeason, applySeasonFilter } from './acc/seasons';
+import { displaySeason, applySeasonFilter, isFrozenSeason } from './acc/seasons';
 import { supabase } from './supabase';
 
 // Endurance championships (formatTag "Endurance") feed the Hot Lap (Endurance)
@@ -65,8 +65,8 @@ export async function hasSeasonalReleased(): Promise<boolean> {
 // check the tab outlived its event indefinitely (the Endurance Challenge's
 // closed 2026-12-05 and the tab was still up). The board page itself stays
 // reachable by URL after close.
-export async function hasEnduranceReleased(): Promise<boolean> {
-  const champs = await getChampionships();
+export async function hasEnduranceReleased(load = getChampionships): Promise<boolean> {
+  const champs = await load();
   const released = champs.some(
     (c) =>
       c.game === 'ACC' &&
@@ -212,8 +212,8 @@ export async function hasSeasonalContent(): Promise<boolean> {
 // (See [[leaderboard-seasonal-release]].)
 export type SeasonGate = { gatedSeason: string | null; releasedTrackKeys: Set<string> };
 
-export async function getSeasonGate(): Promise<SeasonGate> {
-  const champs = (await getChampionships()).filter(
+export async function getSeasonGate(load = getChampionships): Promise<SeasonGate> {
+  const champs = (await load()).filter(
     (c) => c.game === 'ACC' && !isEnduranceChampionship(c) && (c.registrationSeason ?? '') !== '',
   );
   if (champs.length === 0) return { gatedSeason: null, releasedTrackKeys: new Set() };
@@ -238,8 +238,8 @@ export async function getSeasonGate(): Promise<SeasonGate> {
 // A season's calendar, from the (non-endurance) ACC championship pinned to it,
 // in round order. Only seasons run since the DB-backed championships landed
 // have one (S19 onward); older seasons get null — see seasonTrackAllowList.
-export async function getAccSeasonCalendar(season: string) {
-  const champs = await getChampionships();
+export async function getAccSeasonCalendar(season: string, load = getChampionships) {
+  const champs = await load();
   const champ = champs.find(
     (c) =>
       c.game === 'ACC' &&
@@ -259,9 +259,12 @@ export async function getAccSeasonCalendar(season: string) {
 // null = no list known for this season, so show every track with rows.
 export async function seasonTrackAllowList(season: string): Promise<Set<string> | null> {
   const s = season.toUpperCase();
-  const gate = await getSeasonGate();
+  // A finished season's page is cached long-term, so don't cap it at 5 min.
+  // The live season keeps the fresher read: it decides what's been released.
+  const load = isFrozenSeason(s) ? getChampionshipsDaily : getChampionships;
+  const gate = await getSeasonGate(load);
   if (s === gate.gatedSeason) return gate.releasedTrackKeys;
-  const calendar = await getAccSeasonCalendar(s);
+  const calendar = await getAccSeasonCalendar(s, load);
   if (calendar) {
     return new Set(calendar.map((r) => accTrackKeyForDisplay(r.track)).filter((k): k is string => k != null));
   }

@@ -7,7 +7,7 @@ import { WrappedPrototype } from './WrappedPrototype';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'S19 Wrapped prototype · SRA',
+  title: 'S19 Wrapped prototype',
   robots: { index: false, follow: false },
 };
 

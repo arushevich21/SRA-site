@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { isFrozenSeason } from '@/lib/acc/seasons';
 import { StintSeasonBody } from '@/app/[sim]/leaderboards/_seasonal/hotstint';
+import { seasonMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; season: string }> }) {
+  return seasonMetadata(params, (season): Metadata => ({
+    title: `${season} Hot Stints`,
+    description: `The best ACC hot stint averages of ${season}, track by track.`,
+  }));
+}
 
 // ARCHIVE route for Hot Stint (Seasonal): finished seasons only (isFrozenSeason).
 // Public URLs stay /…/seasonal/S16/… — a next.config rewrite lands them here.

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -9,6 +10,19 @@ import {
 } from '@/lib/acc/tracks';
 import { getAccTrackHotStint } from '@/lib/acc/hotstint';
 import { AccTrackLeaderboard } from '@/components/AccTrackLeaderboard';
+import { accTrackMetadata } from '@/lib/page-metadata';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ sim: string; track: string }>;
+}): Promise<Metadata> {
+  const { sim, track } = await params;
+  return accTrackMetadata(sim, track, (trackName) => ({
+    title: `${trackName} Hot Stints`,
+    description: `ACC drivers ranked by the average of their best 5 consecutive valid laps at ${trackName}.`,
+  }));
+}
 
 // See [sim]/leaderboards/[track]/page.tsx — same history (was force-dynamic
 // for the ISR page-size limit, board is query-level paginated now). Restored

@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Discord',
+  description:
+    'Join the Sim Racing Alliance Discord to find races, discuss strategy and meet other drivers.',
+};
+
 export default function DiscordPage() {
   return (
     <section className="max-w-[1280px] mx-auto px-7 pt-14 pb-24">

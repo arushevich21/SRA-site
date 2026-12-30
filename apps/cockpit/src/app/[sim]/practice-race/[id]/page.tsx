@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
@@ -6,6 +7,17 @@ import { getCalendarEventById } from '@/lib/calendar-events-store';
 import { getAccTrack } from '@/lib/acc/tracks';
 import { PRACTICE_RACE_GROUPS, isPracticeRaceEvent } from '@/lib/acc/practice-race';
 import { getPracticeRaceEvents } from '@/lib/acc/practice-race-store';
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { sim, id } = await params;
+  if (sim !== 'acc') return {};
+  const event = await getCalendarEventById(id);
+  if (!event || !isPracticeRaceEvent(event)) return {};
+  return {
+    title: `${event.title} Results`,
+    description: 'ACC practice race results. Pick your divisions to see your race.',
+  };
+}
 
 // "Pick which race": the Monday practice race is two grids at once (D1/D2 on
 // SRAM1, D3/D4 on SRAM2), so the calendar entry lands here first and the

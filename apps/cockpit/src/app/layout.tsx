@@ -5,7 +5,7 @@ import NavBar from '@/components/NavBar';
 import { SponsorsCarousel } from '@/components/SponsorsCarousel';
 import { Footer } from '@/components/Footer';
 import { WrappedPrompt } from '@/components/wrapped/WrappedPrompt';
-import { getChampionships } from '@/lib/championships-store';
+import { getChampionshipsDaily } from '@/lib/championships-store';
 
 const hanken = Hanken_Grotesk({
   subsets: ['latin'],
@@ -36,8 +36,20 @@ const mono = JetBrains_Mono({
 export const preferredRegion = 'pdx1';
 
 export const metadata: Metadata = {
-  title: 'Sim Racing Alliance',
-  description: 'Competitive multi-sim racing league — ACC, LMU, AC EVO and beyond.',
+  metadataBase: new URL('https://www.simracingalliance.com'),
+  title: {
+    default: 'Sim Racing Alliance',
+    template: '%s · Sim Racing Alliance',
+  },
+  description:
+    'A North American, PC-based sim racing league running championships on Assetto Corsa Competizione, Le Mans Ultimate, iRacing and Assetto Corsa Evo.',
+  // No title or description here: Next fills them in from each page's own.
+  openGraph: {
+    type: 'website',
+    siteName: 'Sim Racing Alliance',
+    images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'Sim Racing Alliance' }],
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 // Phone browser chrome (status bar / toolbar) matches the carbon background.
@@ -53,7 +65,7 @@ export default async function RootLayout({
 }) {
   // Powers the per-sim championship dropdowns in the nav. Falls back to seed
   // content if the DB is unreachable/unseeded (see championships-store.ts).
-  const championships = await getChampionships();
+  const championships = await getChampionshipsDaily();
 
   return (
     <html

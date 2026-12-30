@@ -1,6 +1,7 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { fetchHotlapSeasons, hasEnduranceReleased } from '../seasonal-leaderboard';
+import { getChampionshipsDaily } from '../championships-store';
 import { getHotStintSeasons } from './hotstint';
 import { hasHotStintQualifyingContent, hasJagoffContent } from './hot-stint-store';
 import { getAccTrack, type AccTrack } from './tracks';
@@ -46,12 +47,13 @@ export type AccLeaderboardShell = {
 
 // Deliberately calls the UNCACHED season scans (fetchHotlapSeasons, not
 // getHotlapSeasons): a nested 1h unstable_cache executing inside the frozen
-// copy's miss would propagate its 1h to the frozen route.
-async function fetchAccLeaderboardShell(): Promise<AccLeaderboardShell> {
+// copy's miss would propagate its 1h to the frozen route. Championships have
+// the same problem, so the frozen copy reads the daily list.
+async function fetchAccLeaderboardShell(frozen: boolean): Promise<AccLeaderboardShell> {
   const [seasons, stintSeasons, showEndurance, showHotStintQualifying, showJagoff] = await Promise.all([
     fetchHotlapSeasons(),
     getHotStintSeasons(),
-    hasEnduranceReleased(),
+    hasEnduranceReleased(frozen ? getChampionshipsDaily : undefined),
     hasHotStintQualifyingContent(),
     hasJagoffContent(),
   ]);
@@ -65,11 +67,11 @@ export function getAccLeaderboardShell(opts: { frozen?: boolean } = {}): Promise
     ? unstable_cache(fetchAccLeaderboardShell, ['acc-leaderboard-shell', 'frozen'], {
         revalidate: false,
         tags: shellTags,
-      })()
+      })(true)
     : unstable_cache(fetchAccLeaderboardShell, ['acc-leaderboard-shell'], {
         revalidate: LIVE_TTL_SECONDS,
         tags: shellTags,
-      })();
+      })(false);
 }
 
 // Track display metadata (name, art, location) for the per-track page's

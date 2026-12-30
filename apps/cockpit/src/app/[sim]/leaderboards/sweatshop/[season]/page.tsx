@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getSimBySlug } from '@/content/sims';
 import { getAccLeaderboardShell } from '@/lib/acc/leaderboard-shell';
@@ -8,6 +9,14 @@ import {
   SweatshopShell,
   sweatshopBasePath,
 } from '@/components/sweatshop/SweatshopChrome';
+import { seasonMetadata } from '@/lib/page-metadata';
+
+export function generateMetadata({ params }: { params: Promise<{ sim: string; season: string }> }) {
+  return seasonMetadata(params, (season): Metadata => ({
+    title: `${season} Sweatshop`,
+    description: `Who turned the most laps on the Sim Racing Alliance hot lap servers in ${season}.`,
+  }));
+}
 
 // Sweatshop, season total: every lap each driver turned on the hot-lap
 // servers this season, across every track and car. Rendered per request (a
